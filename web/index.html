@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Gym Membership Breakage Subsidy Math</title>
+<meta name="description" content="If every member actually showed up 3 times a week, how badly would your cheap $20/month gym collapse?">
+<meta property="og:title" content="Gym Membership Breakage Subsidy Math">
+<meta property="og:description" content="If every member actually showed up 3 times a week, how badly would your cheap $20/month gym collapse?">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #433 · Weird money, game theory &amp; freakonomics audits · FinanceAtlas · US · GB · CA · IN</div>
+  <h1>If every member actually showed up 3 times a week, how badly would your cheap $20/month gym collapse?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters…</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Effective price per actual gym visit ($40/mo flat fee vs. $12 drop-in)</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">If you attend fewer than ~3.3 times a month, the flat contract quietly taxes your future self.</p>
+</div>
+<div class="card panel" style="margin:16px 0">
+  <div class="sec-h"><h3 style="margin:0">Monthly membership cost-per-visit ($40/mo contract)</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+<div class="grid g2" style="margin:16px 0">
+  <div class="callout teal" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px">Ponder &amp; Commentate</div>
+    <p>DellaVigna &amp; Malmendier famously found that flat-rate gym members paid ~$17 per actual visit — even though the exact same gym sold $10 day passes at the front desk!</p><p>The genius of the business model isn&#x27;t fitness — it is human optimism bias. A $10/month budget gym cannot physically fit all its paying members if they actually work out.</p>
+  </div>
+  <div class="callout" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px;color:#8a6115">Make It Useful · Rule of Thumb</div>
+    <ul style='margin:0;padding-left:18px'><li>Audit last quarter&#x27;s check-ins: divide monthly fee by actual visits. Above drop-in price? Pause or buy a 10-pass punch card.</li><li>Remember: cancelling friction is a profit center — set a 60-day calendar reminder on every new annual contract.</li></ul>
+  </div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { costPerVisit, annualOverpay, breakEvenVisits } from './js/model.js';
+renderChrome({"brandMain": "Paying Not to Go", "brandSub": "Breakage Subsidy", "repo": "https://github.com/sanh2o/gym-membership-breakage-subsidy-math", "tabs": [["home", "index.html", "Overview"], ["calc", "calculator.html", "Calculator"], ["meth", "methods.html", "Methods"]], "active": "home", "footerHtml": "<span>Open-data &amp; first-principles audit</span><span>MIT License</span>"});
+const data = await (await fetch('./data/study.json')).json();
+const rows = data.visits.map(v => ({ v, cpv: costPerVisit(data.fee, v), ov: annualOverpay(data.fee, v, data.drop_in) }));
+const be = breakEvenVisits(data.fee, data.drop_in);
+document.getElementById('thesis').innerHTML = `On a <strong>$40/month</strong> contract (vs. $12 drop-in), break-even sits at <strong>${fmt.n(be, 1)} visits/month</strong>. Go twice a month and you silently donate <strong>${fmt.usd(rows[1].ov, 0)}/year</strong> subsidizing the regulars who show up 12 times (${fmt.usd(rows[5].cpv, 2)}/visit)!`;
+document.getElementById('kpis').innerHTML = `<div class="kpi bad"><b>${fmt.usd(rows[0].cpv, 0)}</b><span>1 visit/mo cost</span></div><div class="kpi warn"><b>${fmt.usd(rows[1].cpv, 0)}</b><span>2 visits/mo cost</span></div><div class="kpi good"><b>${fmt.usd(rows[5].cpv, 2)}</b><span>12 visits/mo cost</span></div><div class="kpi"><b>${fmt.n(be, 1)}/mo</b><span>Break-even visits</span></div>`;
+const W = 680, H = 210, sx = scale(1, 20, 56, W - 26), sy = scale(0, 44, 178, 22);
+const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, document.getElementById('chart'));
+svg('line', { x1: 56, x2: W - 26, y1: sy(12), y2: sy(12), stroke: COL.terra, 'stroke-dasharray': '4,3', 'stroke-width': 1.5 }, g);
+text(g, W - 30, sy(12) - 6, '$12 drop-in rate', { 'text-anchor': 'end', fill: COL.terra, 'font-size': 10 });
+const pts = []; for (let v = 1; v <= 20; v += 0.5) pts.push(`${v === 1 ? 'M' : 'L'}${sx(v)},${sy(costPerVisit(data.fee, v))}`);
+svg('path', { d: pts.join(' '), fill: 'none', stroke: COL.teal, 'stroke-width': 2.5 }, g);
+rows.forEach(r => { const c = svg('circle', { cx: sx(r.v), cy: sy(r.cpv), r: 4.5, fill: r.cpv > 12 ? COL.terra : COL.sage, stroke: '#F2EFE8', 'stroke-width': 1.5 }, g); hover(c, `<b>${r.v} visits/mo</b><br>${fmt.usd(r.cpv, 2)}/visit`); });
+[1, 5, 10, 15, 20].forEach(v => text(g, sx(v), 198, `${v}/mo`, { 'text-anchor': 'middle', 'font-size': 10 }));
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Visits / Mo</th><th class="n">Cost / Visit</th><th class="n">Annual vs. Drop-in</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${r.v}</td><td class="n">${fmt.usd(r.cpv, 2)}</td><td class="n">${r.ov > 0 ? '+' + fmt.usd(r.ov, 0) + ' overpaid' : fmt.usd(-r.ov, 0) + ' saved'}</td></tr>`).join('') + `</tbody>`;
+</script>
+</body></html>

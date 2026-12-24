@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { costPerVisit, annualOverpay, breakEvenVisits } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('1 visit/mo on $40 fee = $40/visit', () => assert.equal(costPerVisit(40, 1), 40));
+test('8 visits/mo on $40 fee = $5/visit', () => assert.equal(costPerVisit(40, 8), 5));
+test('break-even $40 vs $12 drop-in = 3.33 visits', () => assert.ok(Math.abs(breakEvenVisits(40, 12) - 40 / 12) < 1e-6));
+test('2 visits/mo overpays $192/yr', () => assert.equal(annualOverpay(40, 2, 12), 192));
+test('12 visits/mo saves $1,248/yr vs drop-in', () => assert.equal(annualOverpay(40, 12, 12), -1248));
+test('costPerVisit decreases monotonically', () => assert.ok(costPerVisit(40, 12) < costPerVisit(40, 4)));
+test('zero fee gives $0/visit', () => assert.equal(costPerVisit(0, 4), 0));
+test('higher drop-in lowers break-even visits', () => assert.ok(breakEvenVisits(40, 20) < breakEvenVisits(40, 10)));
+test('0 visits overpays entire annual fee', () => assert.equal(annualOverpay(40, 0, 12), 480));
+test('at exact break-even annual overpay = 0', () => assert.ok(Math.abs(annualOverpay(48, 4, 12)) < 1e-9));
+test('visits sorted ascending', () => { for (let i = 0; i < 6; i++) assert.ok(data.visits[i] < data.visits[i + 1]); });
+test('dataset has 7 visit levels', () => assert.equal(data.visits.length, 7));

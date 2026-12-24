@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "num": 433,
+    "slug": "gym-membership-breakage-subsidy-math",
+    "title": "Gym Membership Breakage Subsidy Math",
+    "question": "If every member actually showed up 3 times a week, how badly would your cheap $20/month gym collapse?",
+    "parent": "FinanceAtlas",
+    "section": "X",
+    "section_name": "Weird money, game theory & freakonomics audits",
+    "places": [
+      "US",
+      "GB",
+      "CA",
+      "IN"
+    ],
+    "note": "Parameters from published literature, engineering standards, or exact math; scenario presets are illustrative."
+  },
+  "fee": 40,
+  "drop_in": 12,
+  "visits": [
+    1,
+    2,
+    3,
+    4,
+    8,
+    12,
+    20
+  ]
+}
